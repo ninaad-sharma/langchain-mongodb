@@ -32,6 +32,7 @@ from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
 from pymongo import MongoClient
 from pymongo.collection import Collection
+from pymongo_search_utils import wait_for_fulltext_docs_in_index
 
 from langchain_mongodb import MongoDBAtlasVectorSearch
 from langchain_mongodb.index import (
@@ -119,7 +120,7 @@ def collection(
 def vectorstore(
     collection: Collection, embedding: Embeddings
 ) -> Generator[MongoDBAtlasVectorSearch, None, None]:
-    """VectorStore pre-loaded with DOCUMENTS and polled until fully indexed."""
+    """VectorStore pre-loaded with DOCUMENTS and polled until vector search sees them."""
     vs = PatchedMongoDBAtlasVectorSearch.from_documents(
         documents=DOCUMENTS,
         embedding=embedding,
@@ -277,9 +278,16 @@ def test_rerank_changes_ordering_vs_vector_search(
 # ---------------------------------------------------------------------------
 
 
-def test_fulltext_retriever_rerank(
-    vectorstore: MongoDBAtlasVectorSearch, collection: Collection
-) -> None:
+@pytest.fixture(scope="module")
+def fulltext_indexed(vectorstore: MongoDBAtlasVectorSearch) -> None:
+    """The vector and full-text indexes pick up the same inserts independently."""
+    wait_for_fulltext_docs_in_index(
+        vectorstore.collection, FULLTEXT_INDEX_NAME, "text", n_docs=len(DOCUMENTS)
+    )
+
+
+@pytest.mark.usefixtures("fulltext_indexed")
+def test_fulltext_retriever_rerank(collection: Collection) -> None:
     """FullTextSearchRetriever returns k reranked Documents with no errors."""
     retriever = MongoDBAtlasFullTextSearchRetriever(
         collection=collection,
@@ -297,6 +305,7 @@ def test_fulltext_retriever_rerank(
     assert results[0].page_content == CLUB_SANDWICH
 
 
+@pytest.mark.usefixtures("fulltext_indexed")
 def test_hybrid_retriever_rerank(vectorstore: MongoDBAtlasVectorSearch) -> None:
     """HybridSearchRetriever returns k reranked Documents with no errors."""
     retriever = MongoDBAtlasHybridSearchRetriever(

@@ -31,6 +31,8 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    # ABX-139: replace this pin with the first release containing PYTHON-6095.
+    "pymongo-search-utils @ git+https://github.com/mongodb-labs/pymongo-search-utils.git@532f1dcbc810105dd67a84daa3e1d5d04c56c3c7",
     "freezegun>=1.2.2",
     "langchain>=1.0",
     # kept in sync with the runtime floor; tests/unit_tests/test_cache.py calls

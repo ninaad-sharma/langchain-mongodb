@@ -34,7 +34,10 @@ def test_create_vector_search_index(collection: Collection) -> None:
 
 
 def test_drop_vector_search_index(collection: Collection) -> None:
-    with pytest.raises((OperationFailure, ServerSelectionTimeoutError)):
+    with (
+        pytest.warns(DeprecationWarning, match="drop_vector_search_index"),
+        pytest.raises((OperationFailure, ServerSelectionTimeoutError)),
+    ):
         index.drop_vector_search_index(
             collection, "index_name", wait_until_complete=TIMEOUT
         )
