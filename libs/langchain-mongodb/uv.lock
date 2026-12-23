@@ -1060,6 +1060,7 @@ dev = [
     { name = "mypy" },
     { name = "pip" },
     { name = "pre-commit" },
+    { name = "pymongo-search-utils" },
     { name = "pypdf" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
@@ -1102,6 +1103,7 @@ dev = [
     { name = "mypy", specifier = ">=1.10" },
     { name = "pip", specifier = ">=25.0.1" },
     { name = "pre-commit", specifier = ">=4.0" },
+    { name = "pymongo-search-utils", git = "https://github.com/mongodb-labs/pymongo-search-utils.git?rev=532f1dcbc810105dd67a84daa3e1d5d04c56c3c7" },
     { name = "pypdf", specifier = ">=5.0.1" },
     { name = "pytest", specifier = ">=7.3.0" },
     { name = "pytest-asyncio", specifier = ">=0.24.0" },
@@ -2521,14 +2523,10 @@ wheels = [
 
 [[package]]
 name = "pymongo-search-utils"
-version = "0.3.1"
-source = { registry = "https://pypi.org/simple" }
+version = "0.3.2.dev0"
+source = { git = "https://github.com/mongodb-labs/pymongo-search-utils.git?rev=532f1dcbc810105dd67a84daa3e1d5d04c56c3c7#532f1dcbc810105dd67a84daa3e1d5d04c56c3c7" }
 dependencies = [
     { name = "pymongo" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/69/91/b5eff1fd1e498225f53ec9e2ef3747dc8b1f938c02939e0fe1018e4dd29a/pymongo_search_utils-0.3.1.tar.gz", hash = "sha256:df59fcf3e2a7b2d84efc3f66f22da4a8cbb1a9419fd90616dddad5d69c9d341d", size = 14512, upload-time = "2026-09-22T12:35:01.133Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/72/ee/5d3f952a7fc8d0bc73706a92e08c3ba13a5fe2435456758d9c936a12541f/pymongo_search_utils-0.3.1-py3-none-any.whl", hash = "sha256:1865e5a0cc01c4b0c4a366e6f1142baa92c0dbfa4b7e7e91603fa83da92bf5b8", size = 20144, upload-time = "2026-09-22T12:34:59.797Z" },
 ]
 
 [[package]]

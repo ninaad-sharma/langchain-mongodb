@@ -3,6 +3,7 @@ from typing import Generator, List, Optional
 import pytest
 from pymongo import MongoClient
 from pymongo.collection import Collection
+from pymongo_search_utils import drop_search_index
 
 from langchain_mongodb import MongoDBAtlasVectorSearch, index
 
@@ -38,7 +39,7 @@ def test_search_index_drop_add_delete_commands(collection: Collection) -> None:
     wait_until_complete = TIMEOUT
 
     for index_info in collection.list_search_indexes():
-        index.drop_vector_search_index(
+        drop_search_index(
             collection, index_info["name"], wait_until_complete=wait_until_complete
         )
 
@@ -59,9 +60,7 @@ def test_search_index_drop_add_delete_commands(collection: Collection) -> None:
     assert len(indexes) == 1
     assert indexes[0]["name"] == index_name
 
-    index.drop_vector_search_index(
-        collection, index_name, wait_until_complete=wait_until_complete
-    )
+    drop_search_index(collection, index_name, wait_until_complete=wait_until_complete)
 
     indexes = list(collection.list_search_indexes())
     assert len(indexes) == 0
@@ -111,9 +110,7 @@ def test_vectorstore_create_vector_search_index(collection: Collection) -> None:
 
     # Set up using the index module's api
     if len(list(collection.list_search_indexes())) != 0:
-        index.drop_vector_search_index(
-            collection, VECTOR_INDEX_NAME, wait_until_complete=TIMEOUT
-        )
+        drop_search_index(collection, VECTOR_INDEX_NAME, wait_until_complete=TIMEOUT)
 
     # Test MongoDBAtlasVectorSearch's API
     _ = MongoDBAtlasVectorSearch(
@@ -130,6 +127,4 @@ def test_vectorstore_create_vector_search_index(collection: Collection) -> None:
     assert indexes[0]["name"] == VECTOR_INDEX_NAME
 
     # Tear down using the index module's api
-    index.drop_vector_search_index(
-        collection, VECTOR_INDEX_NAME, wait_until_complete=TIMEOUT
-    )
+    drop_search_index(collection, VECTOR_INDEX_NAME, wait_until_complete=TIMEOUT)

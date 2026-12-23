@@ -13,8 +13,9 @@ from langchain_classic.retrievers.self_query.base import (
 from langchain_core.documents import Document
 from langchain_openai import AzureChatOpenAI, ChatOpenAI
 from langchain_openai.chat_models.base import BaseChatOpenAI
+from pymongo_search_utils import drop_search_index
 
-from langchain_mongodb import MongoDBAtlasVectorSearch, index
+from langchain_mongodb import MongoDBAtlasVectorSearch
 from langchain_mongodb.embeddings import AutoEmbeddings
 from langchain_mongodb.retrievers import MongoDBAtlasSelfQueryRetriever
 
@@ -146,12 +147,8 @@ def vectorstore(
         embedding=embedding,
     )
     # Delete search indexes
-    [
-        index.drop_vector_search_index(  # type:ignore[func-returns-value]
-            vs.collection, ix["name"], wait_until_complete=TIMEOUT
-        )
-        for ix in vs.collection.list_search_indexes()
-    ]
+    for ix in vs.collection.list_search_indexes():
+        drop_search_index(vs.collection, ix["name"], wait_until_complete=TIMEOUT)
     # Clean up existing documents
     vs.collection.delete_many({})
 
@@ -188,12 +185,8 @@ def vectorstore_autoembed(
         embedding=AutoEmbeddings(AUTOEMBED_MODEL),
     )
     # Delete search indexes
-    [
-        index.drop_vector_search_index(  # type:ignore[func-returns-value]
-            vs.collection, ix["name"], wait_until_complete=TIMEOUT
-        )
-        for ix in vs.collection.list_search_indexes()
-    ]
+    for ix in vs.collection.list_search_indexes():
+        drop_search_index(vs.collection, ix["name"], wait_until_complete=TIMEOUT)
     # Clean up existing documents
     vs.collection.delete_many({})
 
